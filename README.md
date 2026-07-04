@@ -21,7 +21,7 @@ And add the following to `app/build.gradle`:
 ```gradle
 dependencies {
     //...
-    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.1.0'
+    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.2.0'
 }
 ```
 
@@ -60,9 +60,15 @@ This library provides extension functions to various Android/Kotlin classes maki
 
 - `fun View.setOnClickListenerAsync(l: suspend (View) -> Unit)`
 
-    Similar to `View.setOnClickListener`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
+  Similar to `View.setOnClickListener`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
 
-    `view.setOnClickListenerAsync{...}` is syntactic sugar for `view.setOnClickListener{lifecycleScope.launch{...}}`.
+  `view.setOnClickListenerAsync{...}` is syntactic sugar for `view.setOnClickListener{lifecycleScope.launch{...}}`.
+
+- `fun TextView.doAfterTextChangedAsync(l: suspend (View) -> Unit)`
+
+  Similar to `TextView.doAfterTextChangedAsync`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
+
+  `view.doAfterTextChangedAsync{...}` is syntactic sugar for `view.doAfterTextChangedAsync{lifecycleScope.launch{...}}`.
 
 - `suspend fun <T> Collection<T>.concurrentForEach(context: LifecycleOwner, limit: Int = Int.MAX_VALUE, action: suspend (T) -> Unit)`
 
