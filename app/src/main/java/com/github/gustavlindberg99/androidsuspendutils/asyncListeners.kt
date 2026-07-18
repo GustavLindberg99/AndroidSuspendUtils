@@ -37,6 +37,22 @@ public fun View.setOnClickListenerAsync(l: suspend (View) -> Unit) {
 }
 
 /**
+ * Similar to `View.setLongOnClickListener`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
+ *
+ * @param l The callback that will run.
+ *
+ * @throws IllegalArgumentException If the view is not inside a ComponentActivity.
+ */
+public fun View.setOnLongClickListenerAsync(l: suspend (View) -> Unit) {
+    val context = this.context.findComponentActivity()
+        ?: throw IllegalArgumentException("setOnClickListenerAsync may only be called on a View inside a ComponentActivity")
+    this.setOnLongClickListener { view ->
+        context.lifecycleScope.launch { l(view) }
+        return@setOnLongClickListener true
+    }
+}
+
+/**
  * Similar to `TextView.doAfterTextChanged`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
  *
  * @param l The callback that will run.

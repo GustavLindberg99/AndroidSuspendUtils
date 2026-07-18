@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.longClick
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -32,6 +33,23 @@ class AsyncListenersTest {
             }
         }
         onView(withId(viewId)).perform(click())
+        assertTrue(clicked)
+    }
+
+    @Test
+    fun testSetOnLongClickListenerAsync(
+    ) = ActivityScenario.launch(TestActivity::class.java).use { scenario ->
+        var clicked = false
+        val viewId = View.generateViewId()
+        scenario.onActivity { activity ->
+            val view = View(activity)
+            view.id = viewId
+            activity.setContentView(view)
+            view.setOnLongClickListenerAsync {
+                clicked = true
+            }
+        }
+        onView(withId(viewId)).perform(longClick())
         assertTrue(clicked)
     }
 
