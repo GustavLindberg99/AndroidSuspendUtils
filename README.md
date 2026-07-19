@@ -21,7 +21,7 @@ And add the following to `app/build.gradle`:
 ```gradle
 dependencies {
     //...
-    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.3.0'
+    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.4.0'
 }
 ```
 
@@ -58,23 +58,19 @@ This library provides extension functions to various Android/Kotlin classes maki
 
     Similar to the above but accepts resource IDs instead of strings.
 
-- `fun View.setOnClickListenerAsync(l: suspend (View) -> Unit)`
+- `fun View.setOnClickListenerAsync(lifecycleOwner: LifecycleOwner? = null, listener: suspend (View) -> Unit)`
 
-  Similar to `View.setOnClickListener`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
+  Similar to `View.setOnClickListener`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked. The optional `lifecycleOwner` parameter allows specifying a lifecycle owner for the coroutine. If this parameter is null, the activity of the view will be used as lifecycle owner.
 
-  `view.setOnClickListenerAsync{...}` is syntactic sugar for `view.setOnClickListener{lifecycleScope.launch{...}}`.
+- `fun View.setOnLongClickListenerAsync(lifecycleOwner: LifecycleOwner? = null, listener: suspend (View) -> Unit)`
 
-- `fun View.setOnLongClickListenerAsync(l: suspend (View) -> Unit)`
+  Similar to `View.setOnLongClickListener`, but allows the lambda parameter to be a suspend function. See `setOnClickListenerAsync` for more details.
 
-  Similar to `View.setOnLongClickListener`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
+  Unlike `setOnLongClickListener` which takes a listener returning a boolean, `setOnLongClickListenerAsync` takes a listener returning `Unit`, and behaves as if the listener passed to `setOnLongClickListener` returned `true`. This is because since the listener is `suspend`, it's not always possible to immediately determine its return value.
 
-  `view.setOnLongClickListenerAsync{...}` is syntactic sugar for `view.setOnLongClickListener{lifecycleScope.launch{...}}`.
+- `fun TextView.doAfterTextChangedAsync(lifecycleOwner: LifecycleOwner? = null, listener: suspend (View) -> Unit)`
 
-- `fun TextView.doAfterTextChangedAsync(l: suspend (View) -> Unit)`
-
-  Similar to `TextView.doAfterTextChangedAsync`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
-
-  `view.doAfterTextChangedAsync{...}` is syntactic sugar for `view.doAfterTextChangedAsync{lifecycleScope.launch{...}}`.
+  Similar to `TextView.doAfterTextChangedAsync`, but allows the lambda parameter to be a suspend function. See `setOnClickListenerAsync` for more details.
 
 - `suspend fun <T> Collection<T>.concurrentForEach(context: LifecycleOwner, limit: Int = Int.MAX_VALUE, action: suspend (T) -> Unit)`
 

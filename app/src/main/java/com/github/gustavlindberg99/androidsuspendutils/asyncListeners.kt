@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 
 /**
@@ -24,30 +25,40 @@ private fun Context.findComponentActivity(): ComponentActivity? {
 /**
  * Similar to `View.setOnClickListener`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
  *
- * @param l The callback that will run.
+ * @param listener          The callback that will run.
+ * @param lifecycleOwner    The lifecycle owner of the coroutine that will be created. If null, uses the activity that the view is inside.
  *
  * @throws IllegalArgumentException If the view is not inside a ComponentActivity.
  */
-public fun View.setOnClickListenerAsync(l: suspend (View) -> Unit) {
-    val context = this.context.findComponentActivity()
+public fun View.setOnClickListenerAsync(
+    lifecycleOwner: LifecycleOwner? = null,
+    listener: suspend (View) -> Unit
+) {
+    val context = lifecycleOwner
+        ?: this.context.findComponentActivity()
         ?: throw IllegalArgumentException("setOnClickListenerAsync may only be called on a View inside a ComponentActivity")
     this.setOnClickListener { view ->
-        context.lifecycleScope.launch { l(view) }
+        context.lifecycleScope.launch { listener(view) }
     }
 }
 
 /**
  * Similar to `View.setLongOnClickListener`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
  *
- * @param l The callback that will run.
+ * @param listener          The callback that will run.
+ * @param lifecycleOwner    The lifecycle owner of the coroutine that will be created. If null, uses the activity that the view is inside.
  *
  * @throws IllegalArgumentException If the view is not inside a ComponentActivity.
  */
-public fun View.setOnLongClickListenerAsync(l: suspend (View) -> Unit) {
-    val context = this.context.findComponentActivity()
+public fun View.setOnLongClickListenerAsync(
+    lifecycleOwner: LifecycleOwner? = null,
+    listener: suspend (View) -> Unit
+) {
+    val context = lifecycleOwner
+        ?: this.context.findComponentActivity()
         ?: throw IllegalArgumentException("setOnClickListenerAsync may only be called on a View inside a ComponentActivity")
     this.setOnLongClickListener { view ->
-        context.lifecycleScope.launch { l(view) }
+        context.lifecycleScope.launch { listener(view) }
         return@setOnLongClickListener true
     }
 }
@@ -55,14 +66,19 @@ public fun View.setOnLongClickListenerAsync(l: suspend (View) -> Unit) {
 /**
  * Similar to `TextView.doAfterTextChanged`, but allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
  *
- * @param l The callback that will run.
+ * @param listener          The callback that will run.
+ * @param lifecycleOwner    The lifecycle owner of the coroutine that will be created. If null, uses the activity that the view is inside.
  *
  * @throws IllegalArgumentException If the view is not inside a ComponentActivity.
  */
-public fun TextView.doAfterTextChangedAsync(l: suspend (Editable?) -> Unit) {
-    val context = this.context.findComponentActivity()
+public fun TextView.doAfterTextChangedAsync(
+    lifecycleOwner: LifecycleOwner? = null,
+    listener: suspend (Editable?) -> Unit
+) {
+    val context = lifecycleOwner
+        ?: this.context.findComponentActivity()
         ?: throw IllegalArgumentException("setOnClickListenerAsync may only be called on a View inside a ComponentActivity")
     this.doAfterTextChanged { text ->
-        context.lifecycleScope.launch { l(text) }
+        context.lifecycleScope.launch { listener(text) }
     }
 }
