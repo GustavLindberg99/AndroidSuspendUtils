@@ -21,7 +21,7 @@ And add the following to `app/build.gradle`:
 ```gradle
 dependencies {
     //...
-    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.4.0'
+    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.5.0'
 }
 ```
 
@@ -71,6 +71,35 @@ This library provides extension functions to various Android/Kotlin classes maki
 - `fun TextView.doAfterTextChangedAsync(lifecycleOwner: LifecycleOwner? = null, listener: suspend (View) -> Unit)`
 
   Similar to `TextView.doAfterTextChangedAsync`, but allows the lambda parameter to be a suspend function. See `setOnClickListenerAsync` for more details.
+
+- `fun Spinner.setOnItemSelectedAsync(lifecycleOwner: LifecycleOwner? = null, onNothingSelected: suspend (AdapterView<*>) -> Unit = {}, onItemSelected: suspend (AdapterView<*>, View, Int, Long) -> Unit)`
+
+  Similar to `Spinner.setOnItemSelectedListener`, but with lambdas instead of interfaces, and allows the lambda parameter to be a suspend function. The only mandatory parameter is `onItemSelected`, it can be called with only that parameter as follows:
+
+  ```kotlin
+  val spinner: Spinner = findViewById(R.id.something)
+  spinner.setOnItemSelectedAsync { parent, view, position, id ->
+      //...
+  }
+  ```
+  
+  If you need to call it with `onNothingSelected` as well, use parentheses and named parameters:
+
+  ```kotlin
+  val spinner: Spinner = findViewById(R.id.something)
+  view.setOnItemSelectedAsync(
+      onItemSelected = { parent, view, position, id ->
+          //...
+      },
+      onNothingSelected = {
+          // The `parent` parameter can be accessed either with `it` or by naming it explicitly
+      }
+  )
+  ```
+  
+  The `lifecycleOwner` parameter can be specified first within parentheses just like for the other methods.
+
+  If you specify both lambdas, it's highly recommended to use named parameters even if `lifecycleOwner` is specified, since `onNothingSelected` is first in the parameter list, which is unintuitive (but necessary to be able to specify `onItemSelected` alone without parentheses).
 
 - `suspend fun <T> Collection<T>.concurrentForEach(context: LifecycleOwner, limit: Int = Int.MAX_VALUE, action: suspend (T) -> Unit)`
 
