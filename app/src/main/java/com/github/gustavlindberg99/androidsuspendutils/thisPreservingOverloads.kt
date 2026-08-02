@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.flow as originalFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.withContext as originalWithContext
+import kotlinx.coroutines.runBlocking as originalRunBlocking
 import kotlinx.coroutines.async as originalAsync
 import kotlinx.coroutines.launch as originalLaunch
 import kotlin.coroutines.CoroutineContext
@@ -50,4 +51,14 @@ public suspend fun <T> withContext(
  */
 public fun <T> flow(block: suspend (FlowCollector<T>) -> Unit): Flow<T> {
     return originalFlow { block(this) }
+}
+
+/**
+ * Similar to `kotlinx.coroutines.runBlocking`, but preserves `this` from the outer scope rather than rebinding to the `CoroutineScope` object. If you need the `CoroutineScope` in the lambda, access it with `it` rather than `this`.
+ */
+public fun <T> runBlocking(
+    context: CoroutineContext = EmptyCoroutineContext,
+    block: suspend (CoroutineScope) -> T
+): T {
+    return originalRunBlocking(context, { block(this) })
 }

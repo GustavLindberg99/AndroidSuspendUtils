@@ -21,7 +21,7 @@ And add the following to `app/build.gradle`:
 ```gradle
 dependencies {
     //...
-    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.5.0'
+    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.6.0'
 }
 ```
 
@@ -170,6 +170,12 @@ This library provides extension functions to various Android/Kotlin classes maki
     ```
   
     If you don't like this and just want to write `emit(...)` instead (even if it means writing `this@SomeActivity` when you need the activity), you can use the original `kotlinx.coroutines.flow` simply by importing `kotlinx.coroutines.flow` instead of `com.github.gustavlindberg99.androidsuspendutils.flow`. Of course this applies to the other `this`-preserving overloads as well.
+
+- `fun <T> runBlocking(context: CoroutineContext = EmptyCoroutineContext, block: suspend (CoroutineScope) -> T): T`
+
+  Similar to `kotlinx.coroutines.runBlocking`, but preserves `this` from the outer scope rather than rebinding to the `CoroutineScope` object. If you need the `CoroutineScope` in the lambda, access it with `it` rather than `this`.
+
+  For an example, see `launch` above.
 
 - `suspend fun <T : Closeable?, R> T.useWithContext(context: CoroutineContext, block: suspend (T) -> R): R`
 
