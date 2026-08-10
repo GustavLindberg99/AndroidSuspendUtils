@@ -21,7 +21,7 @@ And add the following to `app/build.gradle`:
 ```gradle
 dependencies {
     //...
-    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.6.0'
+    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.6.1'
 }
 ```
 

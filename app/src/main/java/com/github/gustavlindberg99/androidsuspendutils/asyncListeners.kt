@@ -97,7 +97,7 @@ public fun TextView.doAfterTextChangedAsync(
 public fun Spinner.setOnItemSelectedAsync(
     lifecycleOwner: LifecycleOwner? = null,
     onNothingSelected: suspend (AdapterView<*>) -> Unit = {},
-    onItemSelected: suspend (AdapterView<*>, View, Int, Long) -> Unit
+    onItemSelected: suspend (AdapterView<*>, View?, Int, Long) -> Unit
 ) {
     val context = lifecycleOwner
         ?: this.context.findComponentActivity()
@@ -105,7 +105,7 @@ public fun Spinner.setOnItemSelectedAsync(
     this.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
         public override fun onItemSelected(
             parent: AdapterView<*>,
-            view: View,
+            view: View?,
             position: Int,
             id: Long
         ) {
