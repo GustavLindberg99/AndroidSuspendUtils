@@ -4,6 +4,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.sync.Semaphore
 
 /**
  * Runs the given action on each element of the collection concurrently. Returns when all actions have finished.
@@ -19,13 +20,12 @@ public suspend fun <T> Collection<T>.concurrentForEach(
     limit: Int = Int.MAX_VALUE,
     action: suspend (T) -> Unit
 ) {
+    val semaphore = Semaphore(limit)
     val promises = mutableSetOf<Deferred<Exception?>>()
-    var error: Exception? = null
     for (element in this) {
-        if (promises.size >= limit) {
-            error = error ?: promises.awaitAll().firstOrNull { it != null }
-            promises.clear()
-        }
+        // Wait for an available slot if the limit is reached
+        semaphore.acquire()
+
         val promise = context.lifecycleScope.async {
             try {
                 action(element)
@@ -34,10 +34,14 @@ public suspend fun <T> Collection<T>.concurrentForEach(
             catch (e: Exception) {
                 return@async e
             }
+            finally {
+                semaphore.release()
+            }
         }
         promises.add(promise)
     }
-    error = error ?: promises.awaitAll().firstOrNull { it != null }
+    val errors = promises.awaitAll().filterNotNull()
+    val error = errors.firstOrNull()
     if (error != null) {
         throw error
     }

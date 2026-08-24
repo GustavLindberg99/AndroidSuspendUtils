@@ -4,7 +4,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.flow.flow as originalFlow
+import kotlinx.coroutines.flow.channelFlow as originalChannelFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.withContext as originalWithContext
@@ -51,6 +53,13 @@ public suspend fun <T> withContext(
  */
 public fun <T> flow(block: suspend (FlowCollector<T>) -> Unit): Flow<T> {
     return originalFlow { block(this) }
+}
+
+/**
+ * Similar to `kotlinx.coroutines.channelFlow`, but preserves `this` from the outer scope rather than rebinding to the `CoroutineScope` object. If you need the `FlowCollector` in the lambda, access it with `it` rather than `this`.
+ */
+public fun <T> channelFlow(block: suspend (ProducerScope<T>) -> Unit): Flow<T> {
+    return originalChannelFlow { block(this) }
 }
 
 /**
