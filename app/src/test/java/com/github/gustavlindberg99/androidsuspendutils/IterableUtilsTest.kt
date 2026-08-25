@@ -17,7 +17,7 @@ import org.junit.Test
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class ConcurrentForEachTest {
+class IterableUtilsTest {
     private class TestException : Exception()
 
     private val _testDispatcher = UnconfinedTestDispatcher()
@@ -30,6 +30,14 @@ class ConcurrentForEachTest {
     @After
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    /**
+     * Helper function to convert an int to a string while making sure that suspend functions are supported.
+     */
+    @Suppress("RedundantSuspendModifier")
+    private suspend fun intToString(value: Int): String {
+        return value.toString()
     }
 
     @Test
@@ -102,5 +110,12 @@ class ConcurrentForEachTest {
 
         // It will only block on item 1, item 2 will become ready immediately and item 3 will take its place
         assertEquals(results.toSet(), items.toSet())
+    }
+
+    @Test
+    fun sortedByAsyncTest() = runBlocking {
+        val values = listOf(10, 1, 2)
+        val sortedValues = values.sortedByAsync { intToString(it) }
+        assertEquals(sortedValues, listOf(1, 10, 2))
     }
 }

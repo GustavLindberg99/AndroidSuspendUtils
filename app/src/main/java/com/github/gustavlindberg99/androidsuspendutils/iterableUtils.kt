@@ -15,7 +15,7 @@ import kotlinx.coroutines.sync.Semaphore
  *
  * @throws Exception If an exception is thrown while running the action. The action will still be run on the remaining elements.
  */
-public suspend fun <T> Collection<T>.concurrentForEach(
+public suspend fun <T> Iterable<T>.concurrentForEach(
     context: LifecycleOwner,
     limit: Int = Int.MAX_VALUE,
     action: suspend (T) -> Unit
@@ -45,4 +45,15 @@ public suspend fun <T> Collection<T>.concurrentForEach(
     if (error != null) {
         throw error
     }
+}
+
+/**
+ * Similar to `sortedBy`, but allows the callback to be a suspend function.
+ *
+ * @param callback  A callback returning the value to sort by.
+ *
+ * @return The sorted list.
+ */
+public suspend fun <T, R : Comparable<R>> Iterable<T>.sortedByAsync(callback: suspend (T) -> R?): List<T> {
+    return this.map { it to callback(it) }.sortedBy { it.second }.map { it.first }
 }

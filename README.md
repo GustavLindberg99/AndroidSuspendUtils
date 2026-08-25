@@ -21,14 +21,14 @@ And add the following to `app/build.gradle`:
 ```gradle
 dependencies {
     //...
-    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.7.0'
+    implementation 'com.github.gustavlindberg99:androidsuspendutils:1.8.0'
 }
 ```
 
 This library requires at least API version 16.
 
 ## Documentation
-### Extension functions
+### Extensions and functions
 
 This library provides extension functions to various Android/Kotlin classes making it easier to work with Kotlin suspend functions in Android:
 
@@ -101,7 +101,7 @@ This library provides extension functions to various Android/Kotlin classes maki
 
   If you specify both lambdas, it's highly recommended to use named parameters even if `lifecycleOwner` is specified, since `onNothingSelected` is first in the parameter list, which is unintuitive (but necessary to be able to specify `onItemSelected` alone without parentheses).
 
-- `suspend fun <T> Collection<T>.concurrentForEach(context: LifecycleOwner, limit: Int = Int.MAX_VALUE, action: suspend (T) -> Unit)`
+- `suspend fun <T> Iterable<T>.concurrentForEach(context: LifecycleOwner, limit: Int = Int.MAX_VALUE, action: suspend (T) -> Unit)`
 
     Runs the given action on each element of the collection concurrently. Returns when all actions have finished.
 
@@ -122,6 +122,10 @@ This library provides extension functions to various Android/Kotlin classes maki
         }
     }
     ```
+
+- `suspend fun <T, R : Comparable<R>> Iterable<T>.sortedByAsync(callback: suspend (T) -> R?): List<T>`
+
+    Similar to `sortedBy`, but allows the callback to be a suspend function.
 
 - `fun CoroutineScope.launch(context: CoroutineContext = EmptyCoroutineContext, start: CoroutineStart = CoroutineStart.DEFAULT, block: suspend (CoroutineScope) -> Unit): Job`
 
@@ -152,7 +156,7 @@ This library provides extension functions to various Android/Kotlin classes maki
 
 - `fun <T> flow(block: suspend (FlowCollector<T>) -> Unit): Flow<T>`
 
-    Similar to `kotlinx.coroutines.flow`, but preserves `this` from the outer scope rather than rebinding to the `CoroutineScope` object. If you need the `FlowCollector` in the lambda, access it with `it` rather than `this`.
+    Similar to `kotlinx.coroutines.flow`, but preserves `this` from the outer scope rather than rebinding to the `FlowCollector` object. If you need the `FlowCollector` in the lambda, access it with `it` rather than `this`.
 
     Example:
 
@@ -168,8 +172,14 @@ This library provides extension functions to various Android/Kotlin classes maki
         it.emit(2)
     }
     ```
-  
+
     If you don't like this and just want to write `emit(...)` instead (even if it means writing `this@SomeActivity` when you need the activity), you can use the original `kotlinx.coroutines.flow` simply by importing `kotlinx.coroutines.flow` instead of `com.github.gustavlindberg99.androidsuspendutils.flow`. Of course this applies to the other `this`-preserving overloads as well.
+
+- `fun <T> channelFlow(block: suspend (ProducerScope<T>) -> Unit): Flow<T>`
+
+  Similar to `kotlinx.coroutines.channelFlow`, but preserves `this` from the outer scope rather than rebinding to the `ProducerScope` object. If you need the `ProducerScope` in the lambda, access it with `it` rather than `this`.
+
+  For an example, see `flow` above (but replace `it.emit` with `it.send`).
 
 - `fun <T> runBlocking(context: CoroutineContext = EmptyCoroutineContext, block: suspend (CoroutineScope) -> T): T`
 
