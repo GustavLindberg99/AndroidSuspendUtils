@@ -36,7 +36,7 @@ class ThisPreservingOverloadsTest {
             it.emit(3)
         }
         val result = flow.toList()
-        assertEquals(result, listOf(1, 2, 3))
+        assertEquals(listOf(1, 2, 3), result)
     }
 
     @Test
@@ -48,6 +48,6 @@ class ThisPreservingOverloadsTest {
             }
         }
         val result = flow.toSet()
-        assertEquals(result, setOf(1, 2, 3))
+        assertEquals(setOf(1, 2, 3), result)
     }
 }

@@ -3,6 +3,7 @@ package com.github.gustavlindberg99.androidsuspendutils
 import android.content.Context
 import android.content.ContextWrapper
 import android.text.Editable
+import android.view.MenuItem
 import android.view.View
 import android.widget.AdapterView
 import android.widget.Spinner
@@ -115,5 +116,21 @@ public fun Spinner.setOnItemSelectedAsync(
         public override fun onNothingSelected(parent: AdapterView<*>) {
             context.lifecycleScope.launch { onNothingSelected(parent) }
         }
+    }
+}
+
+/**
+ * Similar to `Spinner.setOnItemSelectedListener`, but with lambdas instead of interfaces, and allows the lambda parameter to be a suspend function, and starts a new coroutine for it when the view is clicked.
+ *
+ * @param lifecycleOwner    The lifecycle owner of the coroutine that will be created.
+ * @param listener          The callback that will run.
+ */
+public fun MenuItem.setOnMenuItemClickListenerAsync(
+    lifecycleOwner: LifecycleOwner,
+    listener: suspend (MenuItem) -> Unit
+){
+    this.setOnMenuItemClickListener { menuItem ->
+        lifecycleOwner.lifecycleScope.launch { listener(menuItem) }
+        return@setOnMenuItemClickListener true
     }
 }

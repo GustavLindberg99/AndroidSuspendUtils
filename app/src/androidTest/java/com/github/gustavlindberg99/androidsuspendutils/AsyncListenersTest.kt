@@ -1,11 +1,14 @@
 package com.github.gustavlindberg99.androidsuspendutils
 
 import android.R
+import android.view.MenuItem
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Spinner
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import androidx.test.core.app.ActivityScenario
 import androidx.test.espresso.Espresso
 import androidx.test.espresso.Espresso.onData
@@ -14,6 +17,7 @@ import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.longClick
 import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.hamcrest.Matchers.anything
 import org.junit.Assert.assertEquals
@@ -73,7 +77,7 @@ class AsyncListenersTest {
             }
         }
         onView(withId(viewId)).perform(replaceText("test"))
-        assertEquals(text, "test")
+        assertEquals("test", text)
     }
 
     @Test
@@ -96,7 +100,7 @@ class AsyncListenersTest {
         }
         onView(withId(viewId)).perform(click())
         onData(anything()).atPosition(2).perform(click())
-        assertEquals(selectedIndex, 2)
+        assertEquals(2, selectedIndex)
     }
 
     @Test
@@ -129,7 +133,7 @@ class AsyncListenersTest {
             )
         }
         Espresso.onIdle()
-        assertEquals(selectedIndex, 0)
+        assertEquals(0, selectedIndex)
 
         // Expect onNothingSelected to trigger when all the options disappear
         scenario.onActivity { activity ->
@@ -138,5 +142,29 @@ class AsyncListenersTest {
         }
         Espresso.onIdle()
         assertTrue(nothingSelected)
+    }
+
+    @Test
+    fun testSetOnMenuItemClickListenerAsync(
+    ) = ActivityScenario.launch(TestActivity::class.java).use { scenario ->
+        var clicked = false
+        scenario.onActivity { activity ->
+            val container = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, 200, 0, 0)
+            }
+            val toolbar = Toolbar(activity)
+            container.addView(toolbar)
+            activity.setContentView(container)
+
+            val menuItem = toolbar.menu.add("Test Item")
+            menuItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+            menuItem.setOnMenuItemClickListenerAsync(activity) {
+                clicked = true
+            }
+        }
+        onView(withText("Test Item")).perform(click())
+        Espresso.onIdle()
+        assertTrue(clicked)
     }
 }

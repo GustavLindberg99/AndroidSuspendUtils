@@ -27,8 +27,8 @@ class UseWithContextTest {
             "success"
         }
 
-        assertEquals(result, "success")
-        assertEquals(mockCloseable.value, "modified")
+        assertEquals("success", result)
+        assertEquals("modified", mockCloseable.value)
         assertTrue(mockCloseable.closed)
     }
 }

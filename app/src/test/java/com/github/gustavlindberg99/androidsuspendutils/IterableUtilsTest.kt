@@ -50,7 +50,7 @@ class IterableUtilsTest {
             results.add(it)
         }
 
-        assertEquals(results.toSet(), items.toSet())
+        assertEquals(items.toSet(), results.toSet())
     }
 
     @Test
@@ -73,7 +73,7 @@ class IterableUtilsTest {
         }
 
         assertNotNull(exception)
-        assertEquals(results.toSet(), setOf(1, 3))
+        assertEquals(setOf(1, 3), results.toSet())
     }
 
     @Test
@@ -90,7 +90,7 @@ class IterableUtilsTest {
         }
 
         // It didn't have time to add the last element yet
-        assertEquals(results.toSet(), setOf(1, 2))
+        assertEquals(setOf(1, 2), results.toSet())
     }
 
     @Test
@@ -109,13 +109,13 @@ class IterableUtilsTest {
         }
 
         // It will only block on item 1, item 2 will become ready immediately and item 3 will take its place
-        assertEquals(results.toSet(), items.toSet())
+        assertEquals(items.toSet(), results.toSet())
     }
 
     @Test
     fun sortedByAsyncTest() = runBlocking {
         val values = listOf(10, 1, 2)
         val sortedValues = values.sortedByAsync { intToString(it) }
-        assertEquals(sortedValues, listOf(1, 10, 2))
+        assertEquals(listOf(1, 10, 2), sortedValues)
     }
 }
